@@ -186,39 +186,6 @@ Periksa data dengan `python data_collection/check_data.py`.
 - Semua 24 dosen punya publikasi (Rauhil Fahmi belum punya skripsi, bebannya 0). Beberapa dosen publikasinya sedikit (mis. Vannisa Irma Dewi dan Via Tuhamah Fauziastuti masing-masing satu judul), sehingga profilnya lemah.
 - Sebagian judul publikasi berbahasa Inggris sedangkan query berbahasa Indonesia; kata yang sama tidak otomatis cocok.
 
-## Evaluasi
-Metode: judul skripsi lama dijadikan query; hasil **benar** bila salah satu pembimbing asli muncul di 3 besar.
-Skripsi uji **dikeluarkan dari profil dosen** (hold-out) agar tidak terjadi kebocoran.
-Query: **30 judul** yang disusun dan dinilai secara manual (`eval/query_uji_manual.csv`), termasuk **5 baris dinilai penilai di luar kelompok**.
-
-| Profil | Model | Success@1 | Success@3 | MRR |
-|---|---|---|---|---|
-| publikasi | TF-IDF | 0.100 | 0.400 | 0.314 |
-| publikasi | BM25 | 0.133 | 0.433 | 0.330 |
-| gabungan | TF-IDF | 0.200 | 0.400 | 0.402 |
-| gabungan | BM25 | **0.333** | **0.467** | **0.481** |
-
-Profil gabungan dengan BM25 paling baik. Hasil lengkap: `eval/hasil_evaluasi.csv`; query yang gagal: `eval/query_gagal.json`.
-
-**Fitur pencarian kata kunci (ablasi, BM25, 30 query yang sama):**
-
-| Konfigurasi | Success@1 | Success@3 | MRR |
-|---|---|---|---|
-| gabungan (acuan) | 0.333 | 0.467 | 0.481 |
-| gabungan + sinonim | 0.333 | 0.567 | 0.499 |
-| gabungan + keahlian | 0.333 | 0.500 | 0.487 |
-| gabungan + keahlian + sinonim | 0.267 | 0.633 | 0.465 |
-
-Kedua fitur menaikkan Success@3 tanpa merusak hasil, tetapi satu query setara 3,3 poin dan query uji berupa judul lengkap, bukan kata kunci pendek, jadi tabel ini terutama bukti bahwa fitur baru tidak merugikan. Hasil lengkap: `python -m src.evaluate --ablasi` -> `eval/hasil_ablasi.csv`.
-
-## Keterbatasan
-- Dataset kecil (24 dosen); hasil evaluasi belum mewakili seluruh dosen.
-- Dosen dengan profil besar cenderung mendominasi karena cocok pada kata umum.
-- Kamus sinonim Indonesia-Inggris (`src/expand.py`) kecil dan ditulis tangan; istilah di luar kamus tidak diperluas.
-- Kuota bimbingan sama (20) untuk semua dosen sesuai `dosen.csv`; beban dihitung dari skripsi yang ada di repositori, bukan jumlah bimbingan aktif.
-- Kata kunci pada penjelasan rekomendasi selalu dihitung dari kontribusi BM25, walaupun pengguna memilih TF-IDF, sehingga bisa sedikit berbeda dari alasan ranking TF-IDF.
-- Dosen dengan profil sangat kecil (mis. satu publikasi) bisa naik ke peringkat atas bila kata query kebetulan cocok.
-
 ## Penggunaan alat AI
 Kelompok menggunakan Claude (Anthropic) untuk membantu pengerjaan proyek baik struktur kode maupun query, serta menulis skrip pengumpulan data. Seluruh keluaran AI ditinjau, diuji, dan disesuaikan oleh anggota kelompok. Setiap anggota akan tetap memahami dan wajib bisa menjelaskan seluruh kode dan hasil saat presentasi.
 
@@ -261,3 +228,11 @@ gabungan publikasi + skripsi bimbingan) dengan dua model ranking (TF-IDF dan BM2
    query. Dengan 30 query, selisih sekecil itu belum cukup untuk menyimpulkan
    bahwa satu model lebih unggul. Perbedaan yang lebih meyakinkan ada pada
    Success@1 dan MRR.
+
+   ## Keterbatasan
+- Dataset kecil (24 dosen); hasil evaluasi belum mewakili seluruh dosen.
+- Dosen dengan profil besar cenderung mendominasi karena cocok pada kata umum.
+- Kamus sinonim Indonesia-Inggris (`src/expand.py`) kecil dan ditulis tangan; istilah di luar kamus tidak diperluas.
+- Kuota bimbingan sama (20) untuk semua dosen sesuai `dosen.csv`; beban dihitung dari skripsi yang ada di repositori, bukan jumlah bimbingan aktif.
+- Kata kunci pada penjelasan rekomendasi selalu dihitung dari kontribusi BM25, walaupun pengguna memilih TF-IDF, sehingga bisa sedikit berbeda dari alasan ranking TF-IDF.
+- Dosen dengan profil sangat kecil (mis. satu publikasi) bisa naik ke peringkat atas bila kata query kebetulan cocok.
