@@ -40,6 +40,7 @@ Setiap anggota wajib memahami dan mampu menjelaskan seluruh kode.
 | Data siap pakai | `data/` |
 | Query uji dan hasil evaluasi | `eval/` |
 
+## Tampilan
 Aplikasi web dibangun dengan Streamlit dan bisa dipakai di desktop maupun
 perangkat mobile. Tampilan dibagi menjadi dua tab input, panel pengaturan,
 dan kartu hasil per dosen.
