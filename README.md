@@ -113,3 +113,41 @@ Kedua fitur menaikkan Success@3 tanpa merusak hasil, tetapi satu query setara 3,
 Kelompok menggunakan Claude (Anthropic) untuk membantu pengerjaan proyek baik struktur kode maupun query, serta menulis skrip pengumpulan data. Seluruh keluaran AI ditinjau, diuji, dan disesuaikan oleh anggota kelompok. Setiap anggota akan tetap memahami dan wajib bisa menjelaskan seluruh kode dan hasil saat presentasi.
 
 Data skripsi dikumpulkan dari halaman publik repositori UNJ untuk prodi Sistem dan Teknologi Informasi dan Pendidikan Teknik Informatika dan Komputer, periode 2024-2026 menggunakan script python lewat google collab. Pengambilan data mematuhi robots.txt situs bersangkutan, dengan jeda 1,5 detik antar permintaan agar tidak memberatkan server. Data yang disimpan hanya judul, tahun, dan nama dosen pembimbing. Data mahasiswa tidak disimpan maupun ditampilkan. Nama dosen pembimbing merupakan informasi publik yang tercantum di repositori. Sumber dan tanggal pengambilan data dicatat dalam README. Untuk data publikasi dosen diambil secara manual dari Google Scholar, Garuda, dan SINTA.
+
+## Hasil Evaluasi
+
+Evaluasi memakai 30 query uji berupa judul skripsi lama. Satu query dianggap
+berhasil bila salah satu pembimbing aslinya muncul di peringkat yang dihitung.
+Skripsi uji dikeluarkan dari profil dosen agar tidak terjadi kebocoran data.
+Empat konfigurasi dibandingkan: dua representasi profil (publikasi saja dan
+gabungan publikasi + skripsi bimbingan) dengan dua model ranking (TF-IDF dan BM25).
+
+![Perbandingan Success@1, Success@3, dan MRR per konfigurasi](eval/Grafik_Evaluasi.jpg)
+
+| Konfigurasi        | Success@1 | Success@3 | MRR   |
+|--------------------|-----------|-----------|-------|
+| Publikasi + TF-IDF | 0,100 (3/30)  | 0,400 (12/30) | 0,314 |
+| Publikasi + BM25   | 0,133 (4/30)  | 0,433 (13/30) | 0,330 |
+| Gabungan + TF-IDF  | 0,200 (6/30)  | 0,400 (12/30) | 0,402 |
+| Gabungan + BM25    | 0,333 (10/30) | 0,467 (14/30) | 0,481 |
+
+### Temuan
+
+1. **Profil gabungan lebih baik daripada profil publikasi saja** pada kedua
+   model. Peningkatan paling jelas terlihat di Success@1 dan MRR. Pada BM25,
+   Success@1 naik dari 0,133 ke 0,333 dan MRR dari 0,330 ke 0,481. Pada TF-IDF,
+   Success@1 naik dari 0,100 ke 0,200 dan MRR dari 0,314 ke 0,402. Dugaan kami,
+   judul skripsi yang pernah dibimbing memberi sinyal topik yang lebih dekat
+   dengan ide judul mahasiswa daripada judul publikasi.
+2. **BM25 sama atau lebih baik daripada TF-IDF** pada semua konfigurasi, dengan
+   selisih terbesar pada profil gabungan (MRR 0,481 vs 0,402). Dugaan kami,
+   normalisasi panjang dokumen dan saturasi frekuensi term pada BM25 membantu
+   karena panjang profil antar dosen sangat berbeda. Dugaan ini belum diuji
+   secara terpisah.
+3. **Konfigurasi terbaik adalah Gabungan + BM25:** pembimbing asli berada di
+   peringkat 1 pada 10 dari 30 query, di tiga besar pada 14 dari 30 query, dan
+   rata-rata kebalikan peringkat (MRR) 0,481.
+4. **Success@3 relatif berdekatan** (0,400 sampai 0,467), selisihnya hanya 1-2
+   query. Dengan 30 query, selisih sekecil itu belum cukup untuk menyimpulkan
+   bahwa satu model lebih unggul. Perbedaan yang lebih meyakinkan ada pada
+   Success@1 dan MRR.
