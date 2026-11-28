@@ -58,8 +58,8 @@ secara otomatis.
     <th>Mobile</th>
   </tr>
   <tr>
-    <td><img src="docs/d_ide_judul.png" width="560" alt="Tab ide judul di desktop"></td>
-    <td><img src="docs/m_ide_judul.jpg" width="220" alt="Tab ide judul di mobile"></td>
+    <td><img src="docs/d_ide judul.png" width="560" alt="Tab ide judul di desktop"></td>
+    <td><img src="docs/m_ide judul.jpg" width="220" alt="Tab ide judul di mobile"></td>
   </tr>
 </table>
 
@@ -74,8 +74,8 @@ dipilih dari daftar, tanpa perlu menulis kalimat lengkap.
     <th>Mobile</th>
   </tr>
   <tr>
-    <td><img src="docs/d_pilih_topik.png" width="560" alt="Tab pilih topik di desktop"></td>
-    <td><img src="docs/m_pilih_topik.jpg" width="220" alt="Tab pilih topik di mobile"></td>
+    <td><img src="docs/d_pilih topik.png" width="560" alt="Tab pilih topik di desktop"></td>
+    <td><img src="docs/m_pilih topik.jpg" width="220" alt="Tab pilih topik di mobile"></td>
   </tr>
 </table>
 
@@ -92,8 +92,8 @@ prodi, filter rumpun KBI, dan opsi membandingkan dua profil berdampingan.
     <th>Mobile</th>
   </tr>
   <tr>
-    <td><img src="docs/d_pengaturan.png" width="560" alt="Pengaturan pencarian di desktop"></td>
-    <td><img src="docs/m_pengaturan.jpg" width="220" alt="Pengaturan pencarian di mobile"></td>
+    <td><img src="docs/d_pengatur.png" width="560" alt="Pengaturan pencarian di desktop"></td>
+    <td><img src="docs/m_pengatur.jpg" width="220" alt="Pengaturan pencarian di mobile"></td>
   </tr>
 </table>
 
