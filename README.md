@@ -40,10 +40,77 @@ Setiap anggota wajib memahami dan mampu menjelaskan seluruh kode.
 | Data siap pakai | `data/` |
 | Query uji dan hasil evaluasi | `eval/` |
 
-## Tampilan
-| Laptop | HP |
-|---|---|
-| ![Tampilan laptop](docs/ui_desktop.png) | ![Tampilan HP](docs/ui_mobile.png) |
+Aplikasi web dibangun dengan Streamlit dan bisa dipakai di desktop maupun
+perangkat mobile. Tampilan dibagi menjadi dua tab input, panel pengaturan,
+dan kartu hasil per dosen.
+
+### 1. Input ide judul
+
+Pengguna menulis ide judul atau topik skripsi dalam kalimat bebas. Tersedia
+lima contoh siap klik (Sentimen media sosial, UI/UX aplikasi, Jaringan &
+keamanan, Prediksi penyakit, E-modul interaktif) yang mengisi kolom teks
+secara otomatis.
+
+<table>
+  <tr>
+    <th>Desktop</th>
+    <th>Mobile</th>
+  </tr>
+  <tr>
+    <td><img src="docs/d_ide_judul.png" width="560" alt="Tab ide judul di desktop"></td>
+    <td><img src="docs/m_ide_judul.jpg" width="220" alt="Tab ide judul di mobile"></td>
+  </tr>
+</table>
+
+### 2. Input pilih topik
+
+Alternatif bagi pengguna yang belum punya judul. Satu atau beberapa topik
+dipilih dari daftar, tanpa perlu menulis kalimat lengkap.
+
+<table>
+  <tr>
+    <th>Desktop</th>
+    <th>Mobile</th>
+  </tr>
+  <tr>
+    <td><img src="docs/d_pilih_topik.png" width="560" alt="Tab pilih topik di desktop"></td>
+    <td><img src="docs/m_pilih_topik.jpg" width="220" alt="Tab pilih topik di mobile"></td>
+  </tr>
+</table>
+
+### 3. Pengaturan pencarian
+
+Panel yang dapat dibuka-tutup berisi parameter pencarian: model ranking
+(BM25 atau TF-IDF), jenis profil dosen, perluasan sinonim Indonesia-Inggris,
+jumlah dosen yang ditampilkan, bobot pertimbangan beban bimbingan, filter
+prodi, filter rumpun KBI, dan opsi membandingkan dua profil berdampingan.
+
+<table>
+  <tr>
+    <th>Desktop</th>
+    <th>Mobile</th>
+  </tr>
+  <tr>
+    <td><img src="docs/d_pengaturan.png" width="560" alt="Pengaturan pencarian di desktop"></td>
+    <td><img src="docs/m_pengaturan.jpg" width="220" alt="Pengaturan pencarian di mobile"></td>
+  </tr>
+</table>
+
+### 4. Hasil rekomendasi
+
+Setiap dosen ditampilkan sebagai satu kartu berperingkat yang memuat
+penjelasan mengapa dosen tersebut direkomendasikan.
+
+<table>
+  <tr>
+    <th>Desktop</th>
+    <th>Mobile</th>
+  </tr>
+  <tr>
+    <td><img src="docs/d_dosen.png" width="460" alt="Kartu hasil dosen di desktop"></td>
+    <td><img src="docs/m_dosen.jpg" width="220" alt="Kartu hasil dosen di mobile"></td>
+  </tr>
+</table>
 
 ## Cara menjalankan
 Butuh Python 3.10+ .
@@ -52,8 +119,50 @@ pip install -r requirements.txt
 streamlit run app.py          # buka http://localhost:8501 (untuk web publik: lihat DEPLOY.md)
 python -m src.evaluate        # hasil di folder eval/
 ```
-Di sidebar aplikasi: pilih model (BM25/TF-IDF), profil (gabungan/publikasi), jumlah hasil, bobot beban bimbingan,
-dan centang **Bandingkan profil berdampingan** untuk melihat dua daftar sekaligus.
+Aplikasi terbuka di `http://localhost:8501`. Versi yang sudah di-deploy
+tersedia di https://rekomendasi-pembimbing-unj.streamlit.app
+
+### Cara memakai
+
+1. **Masukkan topik.** Pilih tab *Ide judul / kalimat* untuk menulis ide judul
+   atau topik, atau tab *Pilih topik* untuk memilih dari daftar. Klik
+   **Cari dosen**.
+2. **Pengaturan (opsional).** Buka *Pengaturan pencarian* untuk mengubah
+   model ranking, jenis profil dosen, jumlah dosen yang ditampilkan, serta
+   filter prodi dan rumpun KBI. Nilai awalnya BM25, profil
+   *Publikasi + skripsi + keahlian*, dan 3 dosen.
+3. **Pemrosesan query.** Teks dinormalisasi, dipecah menjadi token, dibuang
+   stopword-nya, lalu di-stem. Bila opsi *Perluas dengan sinonim
+   Indonesia-Inggris* aktif, query ditambah padanan istilahnya. Contoh pada
+   topik jaringan: *computer network*, *network security*, *cybersecurity*,
+   *keamanan siber*, dan *cyber security*. Daftar sinonim yang dipakai
+   ditampilkan di atas hasil.
+4. **Pencarian dan ranking.** Query dicocokkan dengan inverted index yang
+   dibangun dari profil tiap dosen (satu dokumen per dosen), lalu dosen
+   diurutkan memakai BM25 atau TF-IDF sesuai pilihan. Judul di header hasil
+   menunjukkan konfigurasi yang dipakai, misalnya *Hasil (BM25, publikasi +
+   skripsi + keahlian)*.
+5. **Pertimbangan beban bimbingan.** Slider *Pertimbangan beban bimbingan*
+   mengatur seberapa besar beban memengaruhi urutan. Pada nilai 0.00,
+   peringkat murni berdasarkan kecocokan topik.
+6. **Membaca kartu hasil.** Tiap kartu memuat:
+   - **Peringkat, nama dosen, dan prodi.**
+   - **Kecocokan:** skor model, beserta persentase relatif terhadap dosen
+     dengan skor tertinggi (dosen peringkat 1 selalu 100%).
+   - **Beban bimbingan:** jumlah skripsi yang pernah dibimbing dibanding
+     kuota dosen, misalnya 90/20 (melebihi kuota). Beban dihitung dari jumlah skripsi yang tercatat di
+     repositori, sehingga menggambarkan riwayat bimbingan dan belum tentu
+     beban saat ini.
+   - **Rumpun KBI** dan **bidang keahlian**. Bidang keahlian berwarna hijau
+     berarti cocok dengan pencarian.
+   - **Kata kunci yang cocok** (dalam bentuk dasar hasil stemming), yaitu
+     kata yang paling berkontribusi pada skor.
+   - **Judul pendukung:** judul skripsi bimbingan, publikasi, dan bidang
+     keahlian dari profil dosen yang menjadi dasar kecocokan.
+   - Tombol **Cari profil di satudata UNJ** untuk melihat profil resmi dosen.
+7. **Membandingkan profil.** Centang *Bandingkan dua profil berdampingan*
+   untuk melihat perbedaan hasil antar jenis profil dosen pada query yang
+   sama.
 
 ## Data
 | Berkas | Isi | Kolom |
