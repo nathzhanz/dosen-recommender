@@ -25,11 +25,6 @@ Setiap anggota wajib memahami dan mampu menjelaskan seluruh kode.
 - Penjelasan rekomendasi: kata kunci yang cocok dan judul pendukung.
 - Bonus: **pertimbangan beban bimbingan** (slider; skripsi dibimbing dibanding kuota) dan **tampilan perbandingan berdampingan** profil publikasi vs gabungan.
 
-## Tampilan
-| Laptop | HP |
-|---|---|
-| ![Tampilan laptop](docs/ui_desktop.png) | ![Tampilan HP](docs/ui_mobile.png) |
-
 ## Struktur repo
 | Komponen | File |
 |---|---|
@@ -44,6 +39,11 @@ Setiap anggota wajib memahami dan mampu menjelaskan seluruh kode.
 | Pengumpulan dan penggabungan data | `data_collection/` |
 | Data siap pakai | `data/` |
 | Query uji dan hasil evaluasi | `eval/` |
+
+## Tampilan
+| Laptop | HP |
+|---|---|
+| ![Tampilan laptop](docs/ui_desktop.png) | ![Tampilan HP](docs/ui_mobile.png) |
 
 ## Cara menjalankan
 Butuh Python 3.10+ .
