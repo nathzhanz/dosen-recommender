@@ -92,7 +92,7 @@ prodi, filter rumpun KBI, dan opsi membandingkan dua profil berdampingan.
     <th>Mobile</th>
   </tr>
   <tr>
-    <td><img src="docs/d_pengatur.png" width="560" alt="Pengaturan pencarian di desktop"></td>
+    <td><img src="docs/d_ pengatur.png" width="560" alt="Pengaturan pencarian di desktop"></td>
     <td><img src="docs/m_pengatur.jpg" width="220" alt="Pengaturan pencarian di mobile"></td>
   </tr>
 </table>
