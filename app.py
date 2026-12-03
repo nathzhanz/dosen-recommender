@@ -1,5 +1,5 @@
 """Antarmuka web (Streamlit): ide judul atau kata kunci topik -> rekomendasi dosen pembimbing.
-Jalankan lokal: streamlit run app.py   |   Untuk web publik: lihat DEPLOY.md
+Jalankan lokal: streamlit run app.py   |   Untuk web publik: lihat README.md
 """
 import html
 import re
