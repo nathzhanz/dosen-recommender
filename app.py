@@ -1,5 +1,5 @@
 """Antarmuka web (Streamlit): ide judul atau kata kunci topik -> rekomendasi dosen pembimbing.
-Jalankan lokal: streamlit run app.py   |   Untuk web publik: lihat README.md
+Jalankan lokal: streamlit run app.py   |   Untuk web publik: lihat DEPLOY.md
 """
 import html
 import re
@@ -10,7 +10,7 @@ from src.expand import perluas
 from src.preprocess import preprocess
 from src.recommender import Recommender, load_data, using_sample_data
 
-st.set_page_config(page_title="Rekomendasi Dosen Pembimbing", page_icon="🎓", layout="centered")
+st.set_page_config(page_title="Pembimbing.in · Rekomendasi Dosen Pembimbing UNJ", page_icon="◐", layout="centered")
 
 SATUDATA = "https://satudata.unj.ac.id/kepegawaian-dan-umum/temukan-pegawai"
 PROFIL = {"Publikasi saja": "publikasi",
@@ -24,37 +24,95 @@ CONTOH = {
     "E-modul interaktif": "pengembangan e-modul interaktif untuk pembelajaran",
 }
 
-st.markdown("""
+CSS = """
 <style>
-.block-container {padding-top: 2rem; max-width: 860px;}
-.hero h1 {font-size: 2rem; margin-bottom: .1rem;}
-.hero p {opacity: .75; margin-top: 0;}
-.chip {display:inline-block; padding: 2px 10px; margin: 2px 4px 2px 0; border-radius: 999px;
-       font-size: .8rem; border: 1px solid rgba(128,128,128,.35); background: rgba(128,128,128,.10);}
-.chip.cocok {background: rgba(46,160,67,.18); border-color: rgba(46,160,67,.6); font-weight: 600;}
-.chip.rumpun {background: rgba(56,120,255,.14); border-color: rgba(56,120,255,.5);}
-.rank {display:inline-block; width: 2rem; height: 2rem; line-height: 2rem; text-align:center;
-       border-radius: 50%; background: #2b5fd9; color: #fff; font-weight: 700; margin-right: .6rem;}
-.nama {font-size: 1.15rem; font-weight: 700;}
-.sub {opacity: .7; font-size: .85rem; margin: .1rem 0 .5rem 2.6rem;}
-.bar {height: 8px; border-radius: 6px; background: rgba(128,128,128,.22); overflow: hidden; margin: 2px 0 6px 0;}
-.bar > div {height: 100%; border-radius: 6px;}
-.lbl {font-size: .78rem; opacity: .7; margin-top: .4rem;}
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+:root{--paper:#F7F2E8;--card:#FFFDF8;--ink:#17261F;--mute:#6B746E;--line:#E4D9C3;--forest:#0F4A3A;
+      --forest2:#1C6B55;--clay:#C9522F;--sand:#EFE6D2;--gold:#D9A441;}
+html,body,[class*="css"],.stApp{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);}
+.stApp{background:var(--paper);
+  background-image:radial-gradient(circle at 100% 0,rgba(201,82,47,.10),transparent 34%),
+                   radial-gradient(circle at 0 12%,rgba(15,74,58,.09),transparent 30%);}
+header[data-testid="stHeader"],#MainMenu,footer,[data-testid="stToolbar"],[data-testid="stDecoration"]{display:none!important;}
+.block-container{max-width:820px;padding:1.4rem 1.1rem 3rem;}
+h1,h2,h3,.serif{font-family:'Fraunces',Georgia,serif!important;letter-spacing:-.01em;}
+
+/* hero */
+.brand{display:flex;align-items:center;gap:.55rem;font-weight:700;font-size:.95rem;color:var(--forest);}
+.brand i{width:26px;height:26px;border-radius:50%;background:conic-gradient(var(--forest) 0 50%,var(--clay) 0);display:inline-block;}
+.brand span{font-weight:500;color:var(--mute);margin-left:.4rem;font-size:.8rem;}
+.hero .h1{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:clamp(2.1rem,6.2vw,3.35rem);line-height:1.04;margin:1.6rem 0 .9rem;font-weight:700;color:var(--ink);}
+.hero .h1 em{font-style:italic;font-weight:500;color:var(--clay);}
+.hero p{font-size:1.02rem;line-height:1.6;color:var(--mute);max-width:36rem;margin:0 0 1.4rem;}
+.stats{display:flex;gap:1.6rem;flex-wrap:wrap;padding:.9rem 0 1.2rem;border-top:1px solid var(--line);margin-top:.4rem;}
+.stats div b{display:block;font-family:'Fraunces',serif;font-size:1.6rem;color:var(--forest);line-height:1;}
+.stats div span{font-size:.74rem;color:var(--mute);text-transform:uppercase;letter-spacing:.07em;}
+
+/* input */
+[data-testid="stTabs"] [role="tablist"]{gap:.35rem;border:none;background:var(--sand);padding:.3rem;border-radius:14px;width:fit-content;}
+[data-testid="stTabs"] [role="tab"]{border-radius:10px;padding:.45rem 1rem;height:auto;font-weight:600;color:var(--mute);}
+[data-testid="stTabs"] [role="tab"][aria-selected="true"]{background:var(--card);color:var(--forest);box-shadow:0 1px 3px rgba(23,38,31,.12);}
+[data-testid="stTabs"] .react-aria-SelectionIndicator,[data-testid="stTabs"] [data-baseweb="tab-highlight"],[data-testid="stTabs"] [data-baseweb="tab-border"],[data-testid="stTabs"] [role="tablist"]>div:last-child:not([role="tab"]){display:none!important;}
+[data-testid="stTabs"] [role="tab"] p{font-size:.92rem;}
+.stTextArea textarea,[data-baseweb="select"]>div,[data-baseweb="input"]{background:var(--card)!important;border:1.5px solid var(--line)!important;border-radius:14px!important;}
+.stTextArea textarea{font-size:1.02rem;padding:.9rem 1rem;}
+.stTextArea textarea:focus{border-color:var(--forest)!important;box-shadow:0 0 0 3px rgba(15,74,58,.13)!important;}
+button[kind="primary"],[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-primaryFormSubmit"]{
+  background:var(--forest)!important;border:none!important;color:#fff!important;border-radius:14px!important;
+  padding:.7rem 1.2rem!important;font-weight:700!important;letter-spacing:.01em;transition:transform .12s,background .12s;}
+button[kind="primary"]:hover,[data-testid="stBaseButton-primaryFormSubmit"]:hover{background:var(--clay)!important;transform:translateY(-1px);}
+[data-testid="stPills"] button{border-radius:999px!important;border:1.5px solid var(--line)!important;background:var(--card)!important;font-size:.82rem;}
+[data-testid="stPills"] button[aria-checked="true"],[data-testid="stPills"] button[aria-pressed="true"]{background:var(--forest)!important;color:#fff!important;border-color:var(--forest)!important;}
+[data-testid="stExpander"]{border:1.5px solid var(--line);border-radius:16px;background:rgba(255,253,248,.7);}
+[data-testid="stExpander"] summary{font-weight:600;}
+[data-testid="stCaptionContainer"]{color:var(--mute);}
+
+/* hasil */
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin:1.6rem 0 .8rem;flex-wrap:wrap;}
+.sec h2{font-size:1.55rem;margin:0;}
+.sec small{color:var(--mute);font-size:.82rem;}
+.syn{font-size:.82rem;color:var(--mute);margin-bottom:.8rem;}
+[class*="st-key-card-"]{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:1.25rem 1.3rem 1rem;
+  box-shadow:0 6px 22px -14px rgba(23,38,31,.35);margin-bottom:.9rem;}
+[class*="st-key-card-1-"]{border-color:var(--forest);box-shadow:0 10px 30px -14px rgba(15,74,58,.55);}
+.top{display:flex;gap:1rem;align-items:center;}
+.no{font-family:'Fraunces',serif;font-size:2.7rem;font-weight:700;line-height:1;color:var(--line);min-width:3.1rem;}
+[class*="st-key-card-1-"] .no{color:var(--clay);}
+.who{flex:1;min-width:0;}
+.who .nm{font-family:'Fraunces',serif;font-size:1.28rem;font-weight:700;line-height:1.2;}
+.who .pr{font-size:.82rem;color:var(--mute);margin-top:.15rem;}
+.badge{display:inline-block;background:var(--clay);color:#fff;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:.18rem .55rem;border-radius:999px;margin-bottom:.35rem;}
+.ring{--p:50;width:66px;height:66px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:conic-gradient(var(--forest) calc(var(--p)*1%),var(--sand) 0);}
+.ring b{width:50px;height:50px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:.86rem;color:var(--forest);}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0 .2rem;}
+@media(max-width:560px){.meta{grid-template-columns:1fr;gap:.6rem}.no{font-size:2.1rem;min-width:2.3rem}.ring{width:56px;height:56px}.ring b{width:42px;height:42px;font-size:.78rem}}
+.lbl{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:.75rem 0 .3rem;}
+.meta .lbl{margin-top:0}
+.track{height:9px;border-radius:9px;background:var(--sand);overflow:hidden;}
+.track>div{height:100%;border-radius:9px;}
+.chip{display:inline-block;padding:.2rem .65rem;margin:0 .3rem .3rem 0;border-radius:8px;font-size:.78rem;background:var(--sand);color:#3b463f;}
+.chip.cocok{background:rgba(15,74,58,.14);color:var(--forest);font-weight:700;box-shadow:inset 0 0 0 1px rgba(15,74,58,.35);}
+.chip.rumpun{background:rgba(201,82,47,.12);color:#9a3a1f;font-weight:600;}
+.chip.kata{background:transparent;box-shadow:inset 0 0 0 1px var(--line);font-family:ui-monospace,Menlo,monospace;font-size:.74rem;}
+[class*="st-key-card-"] [data-testid="stLinkButton"] a{border-radius:12px;border:1.5px solid var(--line);background:transparent;font-size:.82rem;font-weight:600;color:var(--forest);}
+[class*="st-key-card-"] [data-testid="stLinkButton"] a:hover{border-color:var(--forest);background:rgba(15,74,58,.06);}
+.foot{margin-top:2.2rem;padding-top:1.1rem;border-top:1px solid var(--line);font-size:.78rem;color:var(--mute);line-height:1.6;}
 </style>
-""", unsafe_allow_html=True)
-
-st.markdown('<div class="hero"><h1>🎓 Rekomendasi Calon Dosen Pembimbing</h1>'
-            '<p>Tulis ide judul atau pilih topik, sistem merangking dosen yang paling dekat dengan topikmu '
-            'berdasarkan publikasi, skripsi yang pernah dibimbing, dan bidang keahliannya.</p></div>',
-            unsafe_allow_html=True)
-if using_sample_data():
-    st.warning("Memakai DATA CONTOH SINTETIS. Letakkan data asli di folder data/ agar sistem memakainya.")
-
+"""
+st.markdown(CSS, unsafe_allow_html=True)
 
 @st.cache_resource
 def get_recommender(profile: str):
     lecturers, pubs, theses = load_data()
     return Recommender(lecturers, pubs, theses, profile=profile)
+
+
+@st.cache_data
+def statistik():
+    l, p, t = load_data()
+    return len(l), len(p), len(t)
 
 
 @st.cache_data
@@ -79,8 +137,46 @@ def daftar_filter():
     return prodi, rumpun
 
 
+
+n_dosen, n_pub, n_skripsi = statistik()
+st.markdown(
+    '<div class="hero"><div class="brand"><i></i>Pembimbing.in<span>Prodi Sistem dan Teknologi Informasi · UNJ</span></div>'
+    '<div class="h1">Temukan dosen yang paling <em>nyambung</em> dengan topik skripsimu.</div>'
+    '<p>Tulis ide judul atau pilih topik. Sistem mencocokkannya dengan publikasi, skripsi yang pernah dibimbing, '
+    'dan bidang keahlian dosen, lalu menampilkan alasannya.</p>'
+    f'<div class="stats"><div><b>{n_dosen}</b><span>Dosen</span></div><div><b>{n_pub}</b><span>Publikasi</span></div>'
+    f'<div><b>{n_skripsi}</b><span>Skripsi</span></div></div></div>', unsafe_allow_html=True)
+
+# ---------- Input ----------
+st.session_state.setdefault("query", "")
+st.session_state.setdefault("dicari", False)
+st.session_state.setdefault("topik", [])
+
+tab_judul, tab_topik = st.tabs(["Tulis ide judul", "Pilih topik"])
+with tab_judul:
+    st.caption("Belum ada ide? Coba salah satu:")
+    pil = st.pills("Contoh", list(CONTOH), label_visibility="collapsed", key="pil_contoh")
+    if pil:
+        st.session_state["query"] = CONTOH[pil]
+        st.session_state["dicari"] = True
+        st.session_state["mode"] = "judul"
+    with st.form("form_judul", border=False):
+        st.text_area("Ide judul atau topik skripsi", key="query", height=90,
+                     placeholder="contoh: klasifikasi citra penyakit daun menggunakan CNN, atau cukup: keamanan jaringan")
+        if st.form_submit_button("Cari dosen pembimbing →", type="primary", use_container_width=True):
+            st.session_state["dicari"] = True
+            st.session_state["mode"] = "judul"
+with tab_topik:
+    st.caption("Pilih satu atau beberapa topik, tidak perlu menulis judul lengkap.")
+    with st.form("form_topik", border=False):
+        topik_dipilih = st.multiselect("Topik", daftar_topik(), key="topik", placeholder="Ketik atau pilih topik",
+                                       label_visibility="collapsed")
+        if st.form_submit_button("Cari dosen pembimbing →", type="primary", use_container_width=True):
+            st.session_state["dicari"] = True
+            st.session_state["mode"] = "topik"
+
 # ---------- Pengaturan ----------
-with st.expander("⚙️ Pengaturan pencarian"):
+with st.expander("Atur pencarian (model, profil, filter)"):
     c1, c2 = st.columns(2)
     model = c1.radio("Model ranking", ["BM25", "TF-IDF"], horizontal=True,
                      help="Dua cara memberi skor kecocokan kata. Pada evaluasi kami BM25 sedikit lebih baik.")
@@ -104,34 +200,6 @@ with st.expander("⚙️ Pengaturan pencarian"):
         kanan_label = b2.selectbox("Kolom kanan", list(PROFIL), index=2)
     st.caption("Kuota bimbingan diambil dari data dosen (dosen.csv). Beban = jumlah skripsi yang pernah dibimbing di repositori.")
 
-# ---------- Input ----------
-st.session_state.setdefault("query", "")
-st.session_state.setdefault("dicari", False)
-st.session_state.setdefault("topik", [])
-
-tab_judul, tab_topik = st.tabs(["✍️ Ide judul / kalimat", "🏷️ Pilih topik"])
-with tab_judul:
-    st.caption("Contoh (klik untuk mencoba):")
-    pil = st.pills("Contoh", list(CONTOH), label_visibility="collapsed", key="pil_contoh")
-    if pil:
-        st.session_state["query"] = CONTOH[pil]
-        st.session_state["dicari"] = True
-        st.session_state["mode"] = "judul"
-    with st.form("form_judul", border=False):
-        st.text_area("Ide judul atau topik skripsi", key="query", height=90,
-                     placeholder="contoh: klasifikasi citra penyakit daun menggunakan CNN, atau cukup: keamanan jaringan")
-        if st.form_submit_button("Cari dosen", type="primary", use_container_width=True):
-            st.session_state["dicari"] = True
-            st.session_state["mode"] = "judul"
-with tab_topik:
-    st.caption("Pilih satu atau beberapa topik, tidak perlu menulis judul lengkap.")
-    with st.form("form_topik", border=False):
-        topik_dipilih = st.multiselect("Topik", daftar_topik(), key="topik", placeholder="Ketik atau pilih topik",
-                                       label_visibility="collapsed")
-        if st.form_submit_button("Cari dosen", type="primary", use_container_width=True):
-            st.session_state["dicari"] = True
-            st.session_state["mode"] = "topik"
-
 mode = st.session_state.get("mode", "judul")
 query = st.session_state["query"].strip() if mode == "judul" else ", ".join(st.session_state["topik"])
 
@@ -142,7 +210,7 @@ def chip(teks, kelas=""):
 
 
 def warna_beban(rasio):
-    return "#2ea043" if rasio < 0.6 else ("#d29922" if rasio < 1 else "#d1453b")
+    return "#3E8E5A" if rasio < 0.6 else ("#D9A441" if rasio < 1 else "#C9522F")
 
 
 def tampilkan(rec, results, query, bersih_k, kolom_sempit=False):
@@ -151,20 +219,24 @@ def tampilkan(rec, results, query, bersih_k, kolom_sempit=False):
         return
     q_terms = set(preprocess(perluas(query)[0] if sinonim else query))
     top = results[0]["skor"] or 1.0
+    uid = st.session_state.setdefault("_uid", 0)
+    st.session_state["_uid"] = uid + 1
     for i, r in enumerate(results[:bersih_k], 1):
-        with st.container(border=True):
+        with st.container(key=f"card-{i}-{uid}"):
             terpakai, kuota = (int(x) for x in r["beban"].split("/"))
             rasio = terpakai / max(kuota, 1)
-            st.markdown(f'<span class="rank">{i}</span><span class="nama">{html.escape(r["nama"])}</span>'
-                        f'<div class="sub">{html.escape(r["bidang"])}</div>', unsafe_allow_html=True)
-            m1, m2 = st.columns(2)
-            m1.markdown(f'<div class="lbl">Kecocokan ({r["skor"]:.2f}, {r["skor"] / top:.0%} dari tertinggi)</div>'
-                        f'<div class="bar"><div style="width:{min(r["skor"] / top, 1) * 100:.0f}%;background:#2b5fd9"></div></div>',
-                        unsafe_allow_html=True)
-            m2.markdown(f'<div class="lbl">Beban bimbingan {r["beban"]}'
-                        f'{" (melebihi kuota)" if terpakai > kuota else ""}</div>'
-                        f'<div class="bar"><div style="width:{min(rasio, 1) * 100:.0f}%;background:{warna_beban(rasio)}"></div></div>',
-                        unsafe_allow_html=True)
+            pct = min(r["skor"] / top, 1) * 100
+            badge = '<div class="badge">Paling cocok</div>' if i == 1 else ""
+            st.markdown(
+                f'<div class="top"><div class="no">{i:02d}</div>'
+                f'<div class="who">{badge}<div class="nm">{html.escape(r["nama"])}</div>'
+                f'<div class="pr">{html.escape(r["bidang"])}</div></div>'
+                f'<div class="ring" style="--p:{pct:.0f}" title="Skor {r["skor"]:.2f}"><b>{pct:.0f}%</b></div></div>'
+                f'<div class="meta"><div><div class="lbl">Kecocokan · skor {r["skor"]:.2f}</div>'
+                f'<div class="track"><div style="width:{pct:.0f}%;background:var(--forest)"></div></div></div>'
+                f'<div><div class="lbl">Beban bimbingan · {r["beban"]}{" (melebihi kuota)" if terpakai > kuota else ""}</div>'
+                f'<div class="track"><div style="width:{min(rasio, 1) * 100:.0f}%;background:{warna_beban(rasio)}"></div></div></div></div>',
+                unsafe_allow_html=True)
             if r["rumpun"]:
                 st.markdown('<div class="lbl">Rumpun KBI</div>' + chip(r["rumpun"], "rumpun"), unsafe_allow_html=True)
             if r["pakar"]:
@@ -172,17 +244,17 @@ def tampilkan(rec, results, query, bersih_k, kolom_sempit=False):
                 for t in (x.strip() for x in r["pakar"].split(",") if x.strip()):
                     cocok = bool(q_terms & set(preprocess(t)))
                     chips += chip(t, "cocok" if cocok else "")
-                st.markdown('<div class="lbl">Bidang keahlian (hijau = cocok dengan pencarianmu)</div>' + chips,
+                st.markdown('<div class="lbl">Bidang keahlian · hijau = cocok dengan pencarianmu</div>' + chips,
                             unsafe_allow_html=True)
             ex = rec.explain(query, r["id"], expand=sinonim)
             if ex["kata_kunci"]:
-                st.markdown('<div class="lbl">Kata kunci yang cocok (bentuk dasar)</div>' +
-                            "".join(chip(t) for t in ex["kata_kunci"]), unsafe_allow_html=True)
+                st.markdown('<div class="lbl">Kata kunci yang cocok</div>' +
+                            "".join(chip(t, "kata") for t in ex["kata_kunci"]), unsafe_allow_html=True)
             if ex["judul_pendukung"]:
                 with st.expander(f"Judul pendukung ({len(ex['judul_pendukung'])})"):
                     for it in ex["judul_pendukung"]:
                         st.write(f"- ({it['sumber']}) {it['judul']}")
-            st.link_button("Cari profil di satudata UNJ", SATUDATA, help=f"Di halaman itu, ketik nama: {r['nama']}")
+            st.link_button("Cari profil di satudata UNJ ↗", SATUDATA, help=f"Di halaman itu, ketik nama: {r['nama']}")
 
 
 def hasil_untuk(label_profil):
@@ -198,21 +270,22 @@ def hasil_untuk(label_profil):
 if st.session_state["dicari"] and not query:
     st.info("Tulis ide judul, pilih contoh, atau pilih minimal satu topik.")
 elif st.session_state["dicari"] and query:
-    st.divider()
     if sinonim:
         tambahan = perluas(query)[1]
         if tambahan:
-            st.caption("Sinonim yang ikut dicari: " + ", ".join(tambahan))
+            st.markdown('<div class="syn">Sinonim yang ikut dicari: ' + html.escape(", ".join(tambahan)) + '</div>',
+                        unsafe_allow_html=True)
     if bandingkan:
         st.info(f"Mode perbandingan: query yang sama dihitung dari dua profil (model: {model}).")
         kiri, kanan = st.columns(2)
         for kolom, lbl in ((kiri, kiri_label), (kanan, kanan_label)):
             with kolom:
-                st.subheader(lbl)
+                st.markdown(f'<div class="sec"><h2>{html.escape(lbl)}</h2></div>', unsafe_allow_html=True)
                 rec, res = hasil_untuk(lbl)
                 tampilkan(rec, res, query, k)
     else:
-        st.subheader(f"Hasil ({model}, {profil_label.lower()})")
+        st.markdown(f'<div class="sec"><h2>Rekomendasi untukmu</h2><small>{model} · {html.escape(profil_label.lower())}</small></div>',
+                    unsafe_allow_html=True)
         rec, res = hasil_untuk(profil_label)
         tampilkan(rec, res, query, k)
     with st.expander("Cara membaca hasil"):
@@ -225,6 +298,6 @@ elif st.session_state["dicari"] and query:
             "- **Judul pendukung**: judul publikasi, skripsi, atau keahlian dosen yang memuat kata dari query.\n"
             "- Hasil adalah **saran awal**, bukan keputusan. Tetap konsultasikan dengan dosen dan prodi.")
 
-st.divider()
-st.caption("Data: judul publikasi (Scopus, Google Scholar, Garuda, SINTA), judul skripsi di repositori UNJ (tanpa nama mahasiswa), "
-           "dan data dosen. Proyek mata kuliah Temu Kembali Informasi, Prodi Sistem dan Teknologi Informasi, UNJ.")
+st.markdown('<div class="foot">Data: judul publikasi (Scopus, Google Scholar, Garuda, SINTA), judul skripsi di repositori UNJ '
+            '(tanpa nama mahasiswa), dan data dosen. Hasil adalah saran awal, bukan keputusan. '
+            'Proyek mata kuliah Temu Kembali Informasi, Prodi Sistem dan Teknologi Informasi, UNJ.</div>', unsafe_allow_html=True)
