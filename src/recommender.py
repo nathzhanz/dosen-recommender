@@ -8,6 +8,7 @@ from .expand import perluas
 from .index import InvertedIndex
 from .preprocess import preprocess
 from .ranking import MODELS, bm25_scores, rank
+from .typo import bangun_kosakata, koreksi_query
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 
@@ -49,7 +50,12 @@ class Recommender:
             self._items[lid] = items
         texts = {i: " . ".join(t for _, t in self._items[lid]) for i, lid in enumerate(self.lec_ids)}
         self.index = InvertedIndex.build(texts)
+        self.kosakata = bangun_kosakata(texts.values())
         self.load = self.theses.groupby("lecturer_id").size().to_dict()
+
+    def koreksi(self, query: str):
+        """Perbaiki typo pada query -> (query_baru, [(asal, pengganti)])."""
+        return koreksi_query(query, self.kosakata, self.index)
 
     def recommend(self, query: str, model: str = "BM25", k: int = 3, load_weight: float = 0.0,
                   expand: bool = False):
