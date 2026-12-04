@@ -185,6 +185,8 @@ with st.expander("Atur pencarian (model, profil, filter)"):
                                      "dari data dosen, membantu pencarian dengan kata kunci pendek.")
     sinonim = st.toggle("Perluas dengan sinonim Indonesia-Inggris", value=True,
                         help="Contoh: 'sentimen' juga mencari 'sentiment'. Membantu bila kata di query berbeda dari judul.")
+    koreksi_on = st.toggle("Koreksi typo otomatis", value=True,
+                           help="Contoh: 'machine learnong' otomatis dibaca 'machine learning'. Kata yang tidak ada di data dicocokkan ke kata terdekat.")
     c3, c4 = st.columns(2)
     k = c3.slider("Jumlah dosen", 1, 10, 3)
     load_w = c4.slider("Pertimbangan beban bimbingan", 0.0, 1.0, 0.0, 0.05,
@@ -270,6 +272,12 @@ def hasil_untuk(label_profil):
 if st.session_state["dicari"] and not query:
     st.info("Tulis ide judul, pilih contoh, atau pilih minimal satu topik.")
 elif st.session_state["dicari"] and query:
+    if koreksi_on:
+        query, perubahan = get_recommender("gabungan+keahlian").koreksi(query)
+        if perubahan:
+            st.markdown('<div class="syn">Typo dikoreksi otomatis: ' +
+                        ", ".join(f"<s>{html.escape(a)}</s> → <b>{html.escape(b)}</b>" for a, b in perubahan) +
+                        f'. Mencari: <i>{html.escape(query)}</i></div>', unsafe_allow_html=True)
     if sinonim:
         tambahan = perluas(query)[1]
         if tambahan:
