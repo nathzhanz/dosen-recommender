@@ -7,15 +7,24 @@ import re
 import streamlit as st
 
 from src.expand import perluas
-from src.preprocess import preprocess
+from src.preprocess import STOPWORDS, preprocess, tokenize
 from src.recommender import Recommender, load_data, using_sample_data
 
 st.set_page_config(page_title="Pembimbing.in · Rekomendasi Dosen Pembimbing UNJ", page_icon="◐", layout="centered")
 
 SATUDATA = "https://satudata.unj.ac.id/kepegawaian-dan-umum/temukan-pegawai"
-PROFIL = {"Publikasi saja": "publikasi",
-          "Publikasi + skripsi": "gabungan",
-          "Publikasi + skripsi + keahlian": "gabungan+keahlian"}
+PROFIL = {"Prioritas field: Pakar > Publikasi > Skripsi": "prioritas",
+          "Publikasi": "publikasi",
+          "Publikasi + Dosen (skripsi bimbingan)": "gabungan",
+          "Publikasi + Dosen + KBI (pakar)": "gabungan+keahlian"}
+PROFIL_PERBANDINGAN = ["Prioritas field: Pakar > Publikasi > Skripsi", "Publikasi",
+                       "Publikasi + Dosen (skripsi bimbingan)", "Publikasi + Dosen + KBI (pakar)"]
+PESAN_STATUS = {
+    "kosong": "Query tidak berisi kata. Tulis ide judul atau kata kunci dengan huruf.",
+    "tanpa_kata_bermakna": "Query hanya berisi kata umum (stopword) atau kata sangat pendek. Tambahkan kata kunci topik.",
+    "tidak_dikenal": "Tidak ada kata pada query yang ada di data dosen. Coba kata kunci lain (misalnya: jaringan, citra, UI/UX).",
+    "terlalu_sedikit_cocok": "Sebagian besar kata pada query tidak ada di data dosen, sehingga tidak ada rekomendasi yang bisa dipertanggungjawabkan. Coba pakai kata kunci topik yang lebih spesifik.",
+}
 CONTOH = {
     "Sentimen media sosial": "analisis sentimen media sosial menggunakan machine learning",
     "UI/UX aplikasi": "perancangan UI/UX aplikasi pembelajaran dengan metode user centered design",
@@ -180,9 +189,9 @@ with st.expander("Atur pencarian (model, profil, filter)"):
     c1, c2 = st.columns(2)
     model = c1.radio("Model ranking", ["BM25", "TF-IDF"], horizontal=True,
                      help="Dua cara memberi skor kecocokan kata. Pada evaluasi kami BM25 sedikit lebih baik.")
-    profil_label = c2.selectbox("Profil dosen", list(PROFIL), index=2,
-                                help="Teks yang dipakai untuk mewakili tiap dosen. 'keahlian' = bidang keahlian dan rumpun "
-                                     "dari data dosen, membantu pencarian dengan kata kunci pendek.")
+    profil_label = c2.selectbox("Profil dosen", list(PROFIL), index=0,
+                                help="Prioritas field (bawaan): skor = 2 x Pakar/KBI + 1,5 x Publikasi + 1 x Skripsi. "
+                                     "Profil lain menggabungkan teks ke satu dokumen per dosen.")
     sinonim = st.toggle("Perluas dengan sinonim Indonesia-Inggris", value=True,
                         help="Contoh: 'sentimen' juga mencari 'sentiment'. Membantu bila kata di query berbeda dari judul.")
     koreksi_on = st.toggle("Koreksi typo otomatis", value=True,
@@ -195,11 +204,7 @@ with st.expander("Atur pencarian (model, profil, filter)"):
     f1, f2 = st.columns(2)
     f_prodi = f1.multiselect("Filter prodi", prodi_opsi, placeholder="Semua prodi")
     f_rumpun = f2.multiselect("Filter rumpun KBI", rumpun_opsi, placeholder="Semua rumpun")
-    bandingkan = st.checkbox("Bandingkan dua profil berdampingan")
-    if bandingkan:
-        b1, b2 = st.columns(2)
-        kiri_label = b1.selectbox("Kolom kiri", list(PROFIL), index=0)
-        kanan_label = b2.selectbox("Kolom kanan", list(PROFIL), index=2)
+    bandingkan = st.checkbox("Bandingkan semua profil (Publikasi, + Dosen, + KBI, Prioritas)")
     st.caption("Kuota bimbingan diambil dari data dosen (dosen.csv). Beban = jumlah skripsi yang pernah dibimbing di repositori.")
 
 mode = st.session_state.get("mode", "judul")
@@ -239,6 +244,17 @@ def tampilkan(rec, results, query, bersih_k, kolom_sempit=False):
                 f'<div><div class="lbl">Beban bimbingan · {r["beban"]}{" (melebihi kuota)" if terpakai > kuota else ""}</div>'
                 f'<div class="track"><div style="width:{min(rasio, 1) * 100:.0f}%;background:{warna_beban(rasio)}"></div></div></div></div>',
                 unsafe_allow_html=True)
+            fl = r.get("field") or {}
+            if fl and sum(fl.values()) > 0:
+                tot = sum(fl.values())
+                warna = {"pakar": "#0F4A3A", "publikasi": "#D9A441", "skripsi": "#C9522F"}
+                nama_f = {"pakar": "Pakar/KBI", "publikasi": "Publikasi", "skripsi": "Skripsi (dosen)"}
+                bar = "".join(f'<div style="width:{fl.get(f, 0) / tot * 100:.1f}%;background:{warna[f]}"></div>' for f in warna)
+                leg = "".join(f'<span class="chip kata"><span style="color:{warna[f]}">●</span> {nama_f[f]} {fl.get(f, 0) / tot:.0%}</span>'
+                              for f in warna)
+                st.markdown('<div class="lbl">Sumber kecocokan (prioritas Pakar > Publikasi > Skripsi)</div>'
+                            f'<div class="track" style="display:flex">{bar}</div><div style="margin-top:.4rem">{leg}</div>',
+                            unsafe_allow_html=True)
             if r["rumpun"]:
                 st.markdown('<div class="lbl">Rumpun KBI</div>' + chip(r["rumpun"], "rumpun"), unsafe_allow_html=True)
             if r["pakar"]:
@@ -278,17 +294,28 @@ elif st.session_state["dicari"] and query:
             st.markdown('<div class="syn">Typo dikoreksi otomatis: ' +
                         ", ".join(f"<s>{html.escape(a)}</s> → <b>{html.escape(b)}</b>" for a, b in perubahan) +
                         f'. Mencari: <i>{html.escape(query)}</i></div>', unsafe_allow_html=True)
-    if sinonim:
-        tambahan = perluas(query)[1]
-        if tambahan:
-            st.markdown('<div class="syn">Sinonim yang ikut dicari: ' + html.escape(", ".join(tambahan)) + '</div>',
-                        unsafe_allow_html=True)
-    if bandingkan:
-        st.info(f"Mode perbandingan: query yang sama dihitung dari dua profil (model: {model}).")
-        kiri, kanan = st.columns(2)
-        for kolom, lbl in ((kiri, kiri_label), (kanan, kanan_label)):
-            with kolom:
-                st.markdown(f'<div class="sec"><h2>{html.escape(lbl)}</h2></div>', unsafe_allow_html=True)
+    rec0 = get_recommender("prioritas")
+    status = rec0.status_query(query, sinonim)
+    # pre-processing query: ditampilkan supaya proses di balik pencarian transparan
+    tok = tokenize(query)
+    tanpa_stop = [t for t in tok if t not in STOPWORDS and len(t) >= 3]
+    perluasan = perluas(query)[1] if sinonim else []
+    with st.expander("Lihat pre-processing query"):
+        st.markdown(
+            f"1. **Query**: {html.escape(st.session_state['query'] if mode == 'judul' else query)}\n"
+            f"2. **Normalisasi + tokenisasi** (huruf kecil, buang tanda baca/angka): `{' '.join(tok) or '-'}`\n"
+            f"3. **Buang stopword dan kata < 3 huruf**: `{' '.join(tanpa_stop) or '-'}`\n"
+            f"4. **Stemming (Sastrawi)** = term yang dicari: `{' '.join(preprocess(query)) or '-'}`\n"
+            f"5. **Sinonim/singkatan ditambahkan**: `{', '.join(perluasan) or '-'}`")
+    if perluasan:
+        st.markdown('<div class="syn">Sinonim/singkatan yang ikut dicari: ' + html.escape(", ".join(perluasan)) + '</div>',
+                    unsafe_allow_html=True)
+    if status != "ok":
+        st.warning(PESAN_STATUS.get(status, "Query tidak bisa diproses."))
+    elif bandingkan:
+        st.info(f"Perbandingan profil untuk query yang sama (model: {model}).")
+        for tab, lbl in zip(st.tabs(PROFIL_PERBANDINGAN), PROFIL_PERBANDINGAN):
+            with tab:
                 rec, res = hasil_untuk(lbl)
                 tampilkan(rec, res, query, k)
     else:
@@ -300,6 +327,7 @@ elif st.session_state["dicari"] and query:
         st.markdown(
             "- **Kecocokan**: makin panjang batang makin cocok. Skor hanya bisa dibandingkan dalam satu pencarian.\n"
             "- **Beban bimbingan**: jumlah skripsi yang pernah dibimbing dibanding kuota (dari data dosen).\n"
+            "- **Sumber kecocokan**: seberapa besar skor berasal dari Pakar/KBI, Publikasi, dan Skripsi. Bobot: Pakar 2, Publikasi 1,5, Skripsi 1.\n"
             "- **Bidang keahlian**: dari data dosen; yang berwarna hijau memuat kata dari pencarianmu.\n"
             "- **Kata kunci**: kata dari query yang paling berkontribusi pada skor dosen tersebut "
             "(selalu dihitung dari kontribusi BM25, juga saat TF-IDF dipilih).\n"

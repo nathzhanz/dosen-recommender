@@ -1,0 +1,11 @@
+konfigurasi,model,Success@1,Success@3,MRR
+gabungan+keahlian (bawaan lama),TF-IDF,0.233,0.567,0.443
+gabungan+keahlian (bawaan lama),BM25,0.267,0.633,0.471
+"field: pakar 2 > publikasi 1,5 > skripsi 1 (revisi)",TF-IDF,0.167,0.567,0.403
+"field: pakar 2 > publikasi 1,5 > skripsi 1 (revisi)",BM25,0.2,0.6,0.427
+field: bobot sama 1:1:1,TF-IDF,0.167,0.567,0.391
+field: bobot sama 1:1:1,BM25,0.2,0.533,0.421
+"field: pakar 1 < publikasi 1,5 < skripsi 2 (terbalik)",TF-IDF,0.2,0.5,0.402
+"field: pakar 1 < publikasi 1,5 < skripsi 2 (terbalik)",BM25,0.167,0.5,0.392
+"field: publikasi 1,5 > skripsi 1 tanpa pakar",TF-IDF,0.167,0.533,0.389
+"field: publikasi 1,5 > skripsi 1 tanpa pakar",BM25,0.167,0.567,0.4

@@ -1,0 +1,36 @@
+id,jenis,kategori,query,diharapkan
+P01,positif,kata kunci keahlian,keamanan jaringan,Ali Idrus|Deni Utama
+P02,positif,kata kunci keahlian,cybersecurity,Deni Utama
+P03,positif,kata kunci keahlian,kriptografi,Ressy Dwitias Sari
+P04,positif,kata kunci keahlian,sistem pakar,Murien Nugraheni
+P05,positif,kata kunci keahlian,natural language processing,Widodo
+P06,positif,kata kunci keahlian,computer vision,Irma Permata Sari
+P07,positif,kata kunci keahlian,chatbot,Fitrah Izul Falaq
+P08,positif,kata kunci keahlian,data mining,Via Tuhamah Fauziastuti
+P09,positif,kata kunci keahlian,smart government,Muhammad Ridho Kurniawan Pratama|Vina Ardelia Effendy
+P10,positif,kata kunci keahlian,wireless sensor network,Lipur Sugiyanta
+P11,positif,singkatan,NLP,Widodo
+P12,positif,singkatan,IoT,Muchammad Ficky Duskarnaen|Prasetyo Wibowo Yunanto|Vina Ardelia Effendy|Diat Nurhidayat
+P13,positif,singkatan,SPK,Bambang Prasetya Adhi|Murien Nugraheni|Nur Elah|Wiranti Kusuma Hapsari
+P14,positif,singkatan,UI/UX,Diat Nurhidayat|Muchammad Ficky Duskarnaen|Vannisa Irma Dewi
+P15,positif,singkatan,HCI,Vannisa Irma Dewi|Rauhil Fahmi
+P16,positif,singkatan,AR,Ali Idrus|Irma Permata Sari|Z.E. Ferdi Fauzan Putra
+P17,positif,singkatan,AI,Murien Nugraheni|Fitrah Izul Falaq
+P18,positif,typo,keamanan jaringn,Ali Idrus|Deni Utama
+P19,positif,typo,natural languge processing,Widodo
+P20,positif,typo,kriptogafi,Ressy Dwitias Sari
+P21,positif,huruf besar dan tanda baca,KEAMANAN JARINGAN!!!,Ali Idrus|Deni Utama
+P22,positif,kalimat panjang,perancangan chatbot berbasis RAG untuk pembelajaran mahasiswa,Fitrah Izul Falaq
+P23,positif,campur Indonesia-Inggris,sistem pendukung keputusan untuk seleksi,Bambang Prasetya Adhi|Murien Nugraheni|Nur Elah|Wiranti Kusuma Hapsari
+N01,negatif,kosong,,tidak ada hasil
+N02,negatif,spasi saja,"     ",tidak ada hasil
+N03,negatif,simbol saja,???!!!@@##,tidak ada hasil
+N04,negatif,angka saja,2025 12345,tidak ada hasil
+N05,negatif,hanya stopword,yang dan di untuk pada,tidak ada hasil
+N06,negatif,di luar domain,resep nasi goreng enak,tidak ada hasil
+N07,negatif,di luar domain,sepak bola liga champions,tidak ada hasil
+N08,negatif,di luar domain,harga bitcoin hari ini,tidak ada hasil
+N09,negatif,gibberish,asdfghjkl qwertyuiop,tidak ada hasil
+N10,negatif,aksara non-Latin,机器学习 データマイニング,tidak ada hasil
+N11,negatif,injeksi teks,SELECT * FROM dosen; DROP TABLE dosen;--,tidak ada hasil
+N12,negatif,teks sangat panjang,lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ulangi 200 kali,tidak ada hasil
