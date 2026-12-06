@@ -300,13 +300,6 @@ elif st.session_state["dicari"] and query:
     tok = tokenize(query)
     tanpa_stop = [t for t in tok if t not in STOPWORDS and len(t) >= 3]
     perluasan = perluas(query)[1] if sinonim else []
-    with st.expander("Lihat pre-processing query"):
-        st.markdown(
-            f"1. **Query**: {html.escape(st.session_state['query'] if mode == 'judul' else query)}\n"
-            f"2. **Normalisasi + tokenisasi** (huruf kecil, buang tanda baca/angka): `{' '.join(tok) or '-'}`\n"
-            f"3. **Buang stopword dan kata < 3 huruf**: `{' '.join(tanpa_stop) or '-'}`\n"
-            f"4. **Stemming (Sastrawi)** = term yang dicari: `{' '.join(preprocess(query)) or '-'}`\n"
-            f"5. **Sinonim/singkatan ditambahkan**: `{', '.join(perluasan) or '-'}`")
     if perluasan:
         st.markdown('<div class="syn">Sinonim/singkatan yang ikut dicari: ' + html.escape(", ".join(perluasan)) + '</div>',
                     unsafe_allow_html=True)
@@ -323,16 +316,6 @@ elif st.session_state["dicari"] and query:
                     unsafe_allow_html=True)
         rec, res = hasil_untuk(profil_label)
         tampilkan(rec, res, query, k)
-    with st.expander("Cara membaca hasil"):
-        st.markdown(
-            "- **Kecocokan**: makin panjang batang makin cocok. Skor hanya bisa dibandingkan dalam satu pencarian.\n"
-            "- **Beban bimbingan**: jumlah skripsi yang pernah dibimbing dibanding kuota (dari data dosen).\n"
-            "- **Sumber kecocokan**: seberapa besar skor berasal dari Pakar/KBI, Publikasi, dan Skripsi. Bobot: Pakar 2, Publikasi 1,5, Skripsi 1.\n"
-            "- **Bidang keahlian**: dari data dosen; yang berwarna hijau memuat kata dari pencarianmu.\n"
-            "- **Kata kunci**: kata dari query yang paling berkontribusi pada skor dosen tersebut "
-            "(selalu dihitung dari kontribusi BM25, juga saat TF-IDF dipilih).\n"
-            "- **Judul pendukung**: judul publikasi, skripsi, atau keahlian dosen yang memuat kata dari query.\n"
-            "- Hasil adalah **saran awal**, bukan keputusan. Tetap konsultasikan dengan dosen dan prodi.")
 
 st.markdown('<div class="foot">Data: judul publikasi (Scopus, Google Scholar, Garuda, SINTA), judul skripsi di repositori UNJ '
             '(tanpa nama mahasiswa), dan data dosen. Hasil adalah saran awal, bukan keputusan. '
