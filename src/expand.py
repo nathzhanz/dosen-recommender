@@ -59,6 +59,7 @@ KELOMPOK = [
     ("jaringan sensor nirkabel", "wireless sensor network", "nirkabel", "wireless", "wsn"),
     ("gamifikasi", "gamification", "permainan edukasi", "game edukasi", "-game"),
     ("animasi", "animation", "multimedia"),
+    ("antarmuka pengguna", "user interface", "ui ux", "ui/ux","user experience", "pengalaman pengguna", "usability", "kegunaan", "user centered design", "user-centered design", "user centered", "user experience design", "ux design", "ui design", "interface design", "interaction design", "desain antarmuka", "perancangan antarmuka", "evaluasi antarmuka", "evaluasi pengalaman pengguna", "desain pengalaman pengguna", "perancangan ui ux", "pengujian usability", "usability testing", "user interface design", "user experience evaluation", "human-centered design", "design thinking", "heuristic evaluation", "heuristic evaluation", "system usability scale", "sus", "ueq", "user experience questionnaire")
 ]
 
 
