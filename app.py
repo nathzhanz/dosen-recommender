@@ -108,6 +108,28 @@ button[kind="primary"]:hover,[data-testid="stBaseButton-primaryFormSubmit"]:hove
 [class*="st-key-card-"] [data-testid="stLinkButton"] a{border-radius:12px;border:1.5px solid var(--line);background:transparent;font-size:.82rem;font-weight:600;color:var(--forest);}
 [class*="st-key-card-"] [data-testid="stLinkButton"] a:hover{border-color:var(--forest);background:rgba(15,74,58,.06);}
 .foot{margin-top:2.2rem;padding-top:1.1rem;border-top:1px solid var(--line);font-size:.78rem;color:var(--mute);line-height:1.6;}
+
+/* paksa tampilan terang walau HP/browser memakai mode gelap */
+:root,.stApp{color-scheme:light;}
+.stApp,.stApp p,.stApp label,.stApp li,.stApp span,[data-testid="stWidgetLabel"] *,[data-testid="stMarkdownContainer"] *{color:var(--ink);}
+[data-testid="stCaptionContainer"] *,.stApp small{color:var(--mute)!important;}
+[data-testid="stExpander"] details,[data-testid="stExpander"] summary{background:transparent!important;color:var(--ink)!important;}
+[data-testid="stExpander"] summary *{color:var(--ink)!important;}
+[data-baseweb="select"] *,[data-baseweb="input"] *{color:var(--ink)!important;}
+[data-baseweb="select"] > div{background:var(--card)!important;}
+[data-baseweb="popover"],[data-baseweb="popover"] ul,[data-baseweb="popover"] li,[data-baseweb="menu"]{background:var(--card)!important;color:var(--ink)!important;}
+[data-baseweb="tag"]{background:var(--sand)!important;}
+[data-testid="stPills"] button,[data-testid="stPills"] button *{color:var(--ink)!important;background:var(--card)!important;}
+[data-testid="stPills"] button[aria-checked="true"],[data-testid="stPills"] button[aria-checked="true"] *,[data-testid="stPills"] button[aria-pressed="true"],[data-testid="stPills"] button[aria-pressed="true"] *{background:var(--forest)!important;color:#fff!important;}
+.stTextArea textarea,.stTextInput input{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;}
+.stTextArea textarea::placeholder{color:var(--mute)!important;-webkit-text-fill-color:var(--mute)!important;}
+button[kind="primary"] *,button[kind="primaryFormSubmit"] *,[data-testid="stBaseButton-primary"] *,[data-testid="stBaseButton-primaryFormSubmit"] *{color:#fff!important;}
+[data-testid="stCheckbox"] span[data-baseweb="checkbox"] > span{background:var(--card)!important;border:1.5px solid var(--forest)!important;}
+[data-testid="stSlider"] [role="slider"]{background:var(--forest)!important;}
+[data-testid="stSlider"] [data-testid="stThumbValue"]{color:var(--forest)!important;}
+[data-testid="stRadio"] [data-baseweb="radio"] > div:first-child{background:var(--card)!important;border-color:var(--forest)!important;}
+[data-testid="stToggle"] [data-baseweb="checkbox"] > div{background:var(--line)!important;}
+[data-testid="stToggle"] input:checked ~ div,[data-testid="stToggle"] label:has(input:checked) [data-baseweb="checkbox"] > div:first-child{background:var(--forest)!important;}
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
