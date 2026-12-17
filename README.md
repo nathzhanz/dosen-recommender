@@ -10,7 +10,7 @@ penjelasan (kata kunci yang cocok dan judul pendukung), serta beban bimbingan do
 ## Anggota dan pembagian tugas
 | Anggota | Peran | Bagian utama |
 |---|---|---|
-| Muhammad Naufal Athallah | Data engineer & pre-processing | Pengumpulan data, anonimisasi, `src/preprocess.py`, `data_collection/` |
+| Muhammad Naufal Athallah | Data engineer & pre-processing | Pengumpulan data, anonimisasi, `src/preprocess.py` |
 | Naufal Hibatullah Thariq | Core IR developer | `src/index.py`, `src/ranking.py`, `src/recommender.py` |
 | Naila Shabrina | Evaluation & testing | Query uji + penilaian relevansi, `src/evaluate.py`, failure analysis |
 | Muhammad Naufal Razan | Full-stack & integrasi | `app.py`, README, integrasi repo, video demo, laporan akhir |
@@ -28,14 +28,14 @@ Setiap anggota wajib memahami dan mampu menjelaskan seluruh kode.
 - **Penolakan query tidak valid**: query kosong, simbol, angka saja, hanya stopword, atau hampir semua katanya tidak ada di data tidak menghasilkan rekomendasi, dan aplikasi menampilkan pesan yang jelas.
 - **Pencarian dengan kata kunci**: tab "Pilih topik" (topik diambil dari bidang keahlian dosen) dan **perluasan sinonim Indonesia-Inggris** (`src/expand.py`), sehingga query tidak harus sama dengan judul skripsi.
 - Kartu dosen menampilkan **prodi, rumpun KBI, bidang keahlian** (yang cocok diberi warna), beban bimbingan, dan tautan ke pencarian pegawai satudata UNJ.
-- Filter prodi dan rumpun KBI; antarmuka ramah HP; siap di-deploy sebagai web publik (`DEPLOY.md`).
+- Filter prodi dan rumpun KBI; antarmuka ramah HP; siap di-deploy sebagai web publik.
 - Penjelasan rekomendasi: kata kunci yang cocok dan judul pendukung.
 - Bonus: **pertimbangan beban bimbingan** (slider; skripsi dibimbing dibanding kuota) dan **tampilan perbandingan berdampingan** profil publikasi vs gabungan.
 
 ## Tampilan
 | Laptop | HP |
 |---|---|
-| ![Tampilan laptop](docs/ui_desktop.png) | ![Tampilan HP](docs/ui_mobile.png) |
+| ![Tampilan laptop](UI/Beranda aplikasi (laptop).png) | ![Tampilan HP](UI/beranda hp.jpg) |
 
 ## Struktur repo
 | Komponen | File |
@@ -50,7 +50,6 @@ Setiap anggota wajib memahami dan mampu menjelaskan seluruh kode.
 | Evaluasi hold-out (Success@1, Success@3, MRR), ablasi fitur, dan perbandingan bobot field | `src/evaluate.py` (`--ablasi`, `--prioritas`) |
 | Grafik evaluasi | `src/plot_evaluasi.py` |
 | Antarmuka web | `app.py` (Streamlit) |
-| Pengumpulan dan penggabungan data | `data_collection/` |
 | Data siap pakai | `data/` |
 | Query uji dan hasil evaluasi | `eval/` |
 
