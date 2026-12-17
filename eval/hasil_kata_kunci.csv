@@ -1,0 +1,11 @@
+konfigurasi,model,Success@1,Success@3,MRR
+Publikasi,TF-IDF,0.467,0.6,0.546
+Publikasi,BM25,0.467,0.6,0.544
+Publikasi + Dosen,TF-IDF,0.267,0.667,0.491
+Publikasi + Dosen,BM25,0.533,0.733,0.649
+Publikasi + Dosen + KBI (tanpa sinonim),TF-IDF,0.4,0.667,0.554
+Publikasi + Dosen + KBI (tanpa sinonim),BM25,0.6,0.733,0.691
+Publikasi + Dosen + KBI + sinonim,TF-IDF,0.667,0.867,0.765
+Publikasi + Dosen + KBI + sinonim,BM25,0.733,0.867,0.819
+Prioritas field + sinonim (bawaan),TF-IDF,0.8,1.0,0.889
+Prioritas field + sinonim (bawaan),BM25,0.8,1.0,0.889

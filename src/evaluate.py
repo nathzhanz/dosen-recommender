@@ -120,6 +120,38 @@ def run_ablasi():
     return df
 
 
+def run_prioritas():
+    """Bandingkan ranking field-based (revisi dosen: Pakar > Publikasi > Skripsi) dengan bobot lain dan dengan profil gabungan.
+    Hasil: eval/hasil_prioritas.csv. Query = 30 judul skripsi uji, skripsi uji dikeluarkan dari profil."""
+    lecturers, pubs, theses = load_data()
+    theses = theses.copy()
+    theses["thesis_id"] = theses["thesis_id"].astype(str)
+    ids = pd.read_csv(OUT / "query_uji_manual.csv", dtype=str)["thesis_id"].tolist()
+    test = theses.drop_duplicates("thesis_id")
+    test = test[test["thesis_id"].isin(ids)]
+    truth = theses[theses["thesis_id"].isin(ids)].groupby("thesis_id")["lecturer_id"].agg(set).to_dict()
+    train = theses[~theses["thesis_id"].isin(ids)]
+    konfig = [("gabungan+keahlian (bawaan lama)", dict(profile="gabungan+keahlian"), None),
+              ("field: pakar 2 > publikasi 1,5 > skripsi 1 (revisi)", dict(profile="prioritas"), None),
+              ("field: bobot sama 1:1:1", dict(profile="prioritas", bobot_field={"pakar": 1, "publikasi": 1, "skripsi": 1}), None),
+              ("field: pakar 1 < publikasi 1,5 < skripsi 2 (terbalik)", dict(profile="prioritas", bobot_field={"pakar": 1, "publikasi": 1.5, "skripsi": 2}), None),
+              ("field: publikasi 1,5 > skripsi 1 tanpa pakar", dict(profile="prioritas", bobot_field={"pakar": 0, "publikasi": 1.5, "skripsi": 1}), None)]
+    rows = []
+    for nama, kw, _ in konfig:
+        rec = Recommender(lecturers, pubs, train, **kw)
+        for model in ("TF-IDF", "BM25"):
+            ranks = []
+            for _, r in test.iterrows():
+                order = [x["id"] for x in rec.recommend(r["judul"], model=model, k=len(lecturers), expand=True)]
+                pos = [order.index(l) + 1 for l in truth[r["thesis_id"]] if l in order]
+                ranks.append(min(pos) if pos else None)
+            rows.append({"konfigurasi": nama, "model": model, **metrics(ranks)})
+    df = pd.DataFrame(rows).round(3)
+    df.to_csv(OUT / "hasil_prioritas.csv", index=False)
+    print(df.to_string(index=False))
+    return df
+
+
 if __name__ == "__main__":
     import sys
-    run_ablasi() if "--ablasi" in sys.argv else run()
+    run_prioritas() if "--prioritas" in sys.argv else run_ablasi() if "--ablasi" in sys.argv else run()

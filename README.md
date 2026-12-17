@@ -63,6 +63,7 @@ python -m src.evaluate        # hasil di folder eval/
 python -m src.evaluate --ablasi      # ablasi fitur kata kunci
 python -m src.evaluate --prioritas   # perbandingan bobot field (Pakar > Publikasi > Skripsi)
 python -m src.uji_skenario           # uji skenario positif dan negatif -> eval/hasil_uji_skenario.csv
+python -m src.eval_kata_kunci        # evaluasi 15 kata kunci pendek -> eval/hasil_kata_kunci.csv
 ```
 Di menu **Atur pencarian** pada aplikasi: pilih model (BM25/TF-IDF), profil dosen, sinonim, koreksi typo, jumlah hasil, bobot beban bimbingan, filter prodi/rumpun,
 dan centang **Bandingkan semua profil** untuk melihat hasil tiap profil dalam tab.
@@ -109,7 +110,7 @@ Profil gabungan dengan BM25 paling baik. Hasil lengkap: `eval/hasil_evaluasi.csv
 | gabungan (acuan) | 0.333 | 0.467 | 0.481 |
 | gabungan + sinonim | 0.333 | 0.567 | 0.499 |
 | gabungan + keahlian | 0.333 | 0.500 | 0.487 |
-| gabungan + keahlian + sinonim | 0.267 | 0.633 | 0.465 |
+| gabungan + keahlian + sinonim | 0.267 | 0.633 | 0.464 |
 
 Kedua fitur menaikkan Success@3 tanpa merusak hasil, tetapi satu query setara 3,3 poin dan query uji berupa judul lengkap, bukan kata kunci pendek, jadi tabel ini terutama bukti bahwa fitur baru tidak merugikan. Hasil lengkap: `python -m src.evaluate --ablasi` -> `eval/hasil_ablasi.csv`.
 
@@ -117,12 +118,24 @@ Kedua fitur menaikkan Success@3 tanpa merusak hasil, tetapi satu query setara 3,
 
 | Konfigurasi | Success@1 | Success@3 | MRR |
 |---|---|---|---|
-| gabungan + keahlian (profil sebelumnya) | 0.267 | 0.633 | 0.471 |
-| prioritas: pakar 2 > publikasi 1,5 > skripsi 1 (bawaan) | 0.200 | 0.600 | 0.427 |
-| bobot sama 1:1:1 | 0.200 | 0.533 | 0.421 |
-| terbalik: skripsi 2 > publikasi 1,5 > pakar 1 | 0.167 | 0.500 | 0.392 |
+| gabungan + keahlian (profil sebelumnya) | 0.267 | 0.633 | 0.464 |
+| prioritas: pakar 2 > publikasi 1,5 > skripsi 1 (bawaan) | 0.200 | 0.600 | 0.423 |
+| bobot sama 1:1:1 | 0.200 | 0.533 | 0.423 |
+| terbalik: skripsi 2 > publikasi 1,5 > pakar 1 | 0.133 | 0.500 | 0.377 |
 
 Prioritas field dipilih sesuai revisi dosen dan karena mudah dijelaskan (setiap dosen menunjukkan dari field mana kecocokannya). Pada 30 query, akurasinya sedikit di bawah profil gabungan + keahlian (selisih 1-2 query, belum bisa disimpulkan secara statistik), tetapi lebih baik daripada urutan prioritas yang dibalik. Hasil lengkap: `eval/hasil_prioritas.csv`.
+
+**Evaluasi 15 kata kunci pendek** (`eval/query_kata_kunci.csv`; 11 query dinilai anggota, 4 oleh penilai di luar kelompok; BM25):
+
+| Konfigurasi | Success@1 | Success@3 | MRR |
+|---|---|---|---|
+| Publikasi | 0.467 | 0.600 | 0.544 |
+| Publikasi + Dosen | 0.533 | 0.733 | 0.649 |
+| Publikasi + Dosen + KBI (tanpa sinonim) | 0.600 | 0.733 | 0.691 |
+| Publikasi + Dosen + KBI + sinonim | 0.733 | 0.867 | 0.819 |
+| Prioritas field + sinonim (bawaan) | 0.800 | 1.000 | 0.889 |
+
+Catatan: bidang keahlian dipakai sistem dan sebagian penilai, serta hanya 4 query dinilai orang di luar kelompok, sehingga angka ini indikasi awal. Hasil lengkap: `eval/hasil_kata_kunci.csv`.
 
 **Uji skenario positif dan negatif** (`eval/uji_skenario.csv`, hasil di `eval/hasil_uji_skenario.csv`):
 - **Positif: 23 dari 23 lulus.** Kata kunci keahlian, singkatan (NLP, IoT, SPK, UI/UX, HCI, AR, AI), typo, huruf besar dan tanda baca, kalimat panjang, dan campuran Indonesia-Inggris. Kunci jawaban diambil dari kolom `pakar` di data dosen.
