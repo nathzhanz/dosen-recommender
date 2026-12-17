@@ -35,7 +35,8 @@ Setiap anggota wajib memahami dan mampu menjelaskan seluruh kode.
 ## Tampilan
 | Laptop | HP |
 |---|---|
-| ![Tampilan laptop](UI/Beranda aplikasi (laptop).png) | ![Tampilan HP](UI/beranda hp.jpg) |
+| ![Tampilan laptop](UI/Beranda_aplikasi_(laptop).png) | ![Tampilan HP](UI/beranda_hp.jpg) |
+| ![Tampilan laptop](UI/Hasil_pencarian_keamanan_jaringan.png) | ![Tampilan HP](UI/hasil_pencarian_hp.jpg) |
 
 ## Struktur repo
 | Komponen | File |
