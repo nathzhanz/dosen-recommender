@@ -23,9 +23,6 @@ def using_sample_data(data_dir: Path = DATA) -> bool:
 
 
 def load_data(data_dir: Path = DATA):
-    """Pakai data asli di data/ bila ada; kalau tidak, jatuh ke data contoh sintetis di data/sample/."""
-    if using_sample_data(data_dir):
-        data_dir = data_dir / "sample"
     lecturers = pd.read_csv(data_dir / "lecturers.csv")
     pubs = pd.read_csv(data_dir / "publications.csv")
     theses = pd.read_csv(data_dir / "theses.csv")
