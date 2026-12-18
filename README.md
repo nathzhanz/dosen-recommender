@@ -47,9 +47,7 @@ Setiap anggota wajib memahami dan mampu menjelaskan seluruh kode.
 | Profil dosen, ranking, penjelasan, beban bimbingan | `src/recommender.py` |
 | Perluasan query (sinonim ID-EN dan singkatan) | `src/expand.py` |
 | Koreksi typo query | `src/typo.py` |
-| Uji skenario positif dan negatif | `src/uji_skenario.py`, `eval/uji_skenario.csv` |
-| Evaluasi hold-out (Success@1, Success@3, MRR), ablasi fitur, dan perbandingan bobot field | `src/evaluate.py` (`--ablasi`, `--prioritas`) |
-| Grafik evaluasi | `src/plot_evaluasi.py` |
+| Uji skenario positif dan negatif | `eval/uji_skenario.csv` |
 | Antarmuka web | `app.py` (Streamlit) |
 | Data siap pakai | `data/` |
 | Query uji dan hasil evaluasi | `eval/` |
@@ -59,11 +57,6 @@ Butuh Python 3.10+ .
 ```bash
 pip install -r requirements.txt
 streamlit run app.py          # buka http://localhost:8501 (untuk web publik: lihat DEPLOY.md)
-python -m src.evaluate        # hasil di folder eval/
-python -m src.evaluate --ablasi      # ablasi fitur kata kunci
-python -m src.evaluate --prioritas   # perbandingan bobot field (Pakar > Publikasi > Skripsi)
-python -m src.uji_skenario           # uji skenario positif dan negatif -> eval/hasil_uji_skenario.csv
-python -m src.eval_kata_kunci        # evaluasi 15 kata kunci pendek -> eval/hasil_kata_kunci.csv
 ```
 Di menu **Atur pencarian** pada aplikasi: pilih model (BM25/TF-IDF), profil dosen, sinonim, koreksi typo, jumlah hasil, bobot beban bimbingan, filter prodi/rumpun,
 dan centang **Bandingkan semua profil** untuk melihat hasil tiap profil dalam tab.
@@ -85,8 +78,8 @@ Pengambilan data dari repositori memakai jeda antar-permintaan dan mengikuti rob
 Periksa data dengan `python data_collection/check_data.py`.
 
 **Catatan penting data:**
-- **Kuota**, **bidang keahlian** (`pakar`), dan **rumpun KBI** berasal dari berkas `dosen.csv` (`data_collection/out/dosen.csv`), diubah menjadi `lecturers_info.csv` dan digabung oleh `build_dataset.py`. Kuota semua dosen di berkas itu bernilai 20.
-- Semua 24 dosen punya publikasi (Rauhil Fahmi belum punya skripsi, bebannya 0). Beberapa dosen publikasinya sedikit (mis. Vannisa Irma Dewi dan Via Tuhamah Fauziastuti masing-masing satu judul), sehingga profilnya lemah.
+- **Kuota**, **bidang keahlian** (`pakar`), dan **rumpun KBI** berasal dari berkas `dosen.csv` Kuota semua dosen di berkas itu bernilai 20.
+- Semua 24 dosen punya publikasi. Beberapa dosen publikasinya sedikit (mis. Vannisa Irma Dewi dan Via Tuhamah Fauziastuti masing-masing satu judul), sehingga profilnya lemah.
 - Sebagian judul publikasi berbahasa Inggris sedangkan query berbahasa Indonesia; kata yang sama tidak otomatis cocok.
 
 ## Evaluasi
@@ -112,7 +105,7 @@ Profil gabungan dengan BM25 paling baik. Hasil lengkap: `eval/hasil_evaluasi.csv
 | gabungan + keahlian | 0.333 | 0.500 | 0.487 |
 | gabungan + keahlian + sinonim | 0.267 | 0.633 | 0.464 |
 
-Kedua fitur menaikkan Success@3 tanpa merusak hasil, tetapi satu query setara 3,3 poin dan query uji berupa judul lengkap, bukan kata kunci pendek, jadi tabel ini terutama bukti bahwa fitur baru tidak merugikan. Hasil lengkap: `python -m src.evaluate --ablasi` -> `eval/hasil_ablasi.csv`.
+Kedua fitur menaikkan Success@3 tanpa merusak hasil, tetapi satu query setara 3,3 poin dan query uji berupa judul lengkap, bukan kata kunci pendek, jadi tabel ini terutama bukti bahwa fitur baru tidak merugikan. Hasil lengkap: `eval/hasil_ablasi.csv`.
 
 **Ranking prioritas field (revisi dosen: Pakar > Publikasi > Skripsi), BM25, 30 query yang sama:**
 
