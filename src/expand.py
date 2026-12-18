@@ -9,6 +9,7 @@ import re
 
 KELOMPOK = [
     ("sentimen", "sentiment", "-opini", "opinion"),
+    ("komputasi awan", "cloud computing"),
     ("jaringan komputer", "computer network", "-networking", "-network", "jarkom"),
     ("keamanan jaringan", "network security", "cybersecurity", "keamanan siber", "cyber security"),
     ("keamanan informasi", "information security", "kriptografi", "cryptography", "enkripsi", "encryption"),
@@ -19,7 +20,7 @@ KELOMPOK = [
     ("klaster", "clustering", "pengelompokan", "cluster"),
     ("prediksi", "prediction", "peramalan", "forecasting"),
     ("basis data", "database"),
-    ("antarmuka pengguna", "user interface", "ui ux", "ui/ux", "pengalaman pengguna", "user experience",
+    ("antarmuka pengguna", "user interface", "uiux" "ui ux", "ui/ux", "pengalaman pengguna", "user experience",
      "usability", "ux", "-kegunaan", "-user centered design"),
     ("sistem pendukung keputusan", "decision support system", "spk", "dss"),
     ("sistem pakar", "expert system"),
